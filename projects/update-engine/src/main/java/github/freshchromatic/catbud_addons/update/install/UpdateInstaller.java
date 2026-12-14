@@ -101,7 +101,7 @@ public final class UpdateInstaller implements AutoCloseable {
             Path installed = journal.plan().mods().resolve(item.newFile());
             if (Files.exists(saved)) {
                 FileIntegrity.require(saved, item.oldHash());
-                if (Files.exists(old)) {
+                if (!item.newFile().equals(item.oldFile()) && Files.exists(old)) {
                     throw new IOException("Old file conflicts with recovery: " + item.oldFile());
                 }
             } else {
@@ -138,7 +138,8 @@ public final class UpdateInstaller implements AutoCloseable {
             Path downloaded = journal.directory().resolve("downloads").resolve(item.newFile());
             FileIntegrity.require(old, item.oldHash());
             FileIntegrity.require(downloaded, item.newHash());
-            if (Files.exists(journal.plan().mods().resolve(item.newFile())) || Files.size(downloaded) != item.size()) {
+            if ((!item.newFile().equals(item.oldFile()) && Files.exists(journal.plan().mods().resolve(item.newFile())))
+                || Files.size(downloaded) != item.size()) {
                 throw new IOException("Installation target changed");
             }
             total += item.size();

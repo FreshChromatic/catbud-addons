@@ -1,6 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT' apply false
-    id 'net.fabricmc.fabric-loom-remap' version '1.18-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false
 }
 allprojects {
     group = 'github.freshchromatic.catbud-addons'
@@ -14,14 +14,14 @@ tasks.register('build') {
     description = 'Build all modules for every supported Minecraft version.'
     dependsOn ':update-engine:test'
     dependsOn(['catbud_core', 'magic_tower', 'public_warps', 'monster_wave', 'island_assistive'].collectMany { module ->
-        ['1.21.11', '26.1.2', '26.2', '26.3'].collect { mc -> ":projects:${module}:${mc}:build" }
+        ['1.21.11', '26.1.2', '26.2', '26.3', '26.4'].collect { mc -> ":projects:${module}:${mc}:build" }
     })
 }
 tasks.register('assemble') {
     group = 'build'
     description = 'Compile and package all versions without running tests.'
     dependsOn(['catbud_core', 'magic_tower', 'public_warps', 'monster_wave', 'island_assistive'].collectMany { module ->
-        ['1.21.11', '26.1.2', '26.2', '26.3'].collect { mc -> ":projects:${module}:${mc}:assemble" }
+        ['1.21.11', '26.1.2', '26.2', '26.3', '26.4'].collect { mc -> ":projects:${module}:${mc}:assemble" }
     })
 }
 tasks.register('releaseJars') {

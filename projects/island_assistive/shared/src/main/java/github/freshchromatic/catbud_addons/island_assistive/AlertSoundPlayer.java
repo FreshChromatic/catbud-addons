@@ -29,7 +29,7 @@ public final class AlertSoundPlayer implements AlertSound {
     @Override
     public void play() {
         stop();
-        current = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(SOUND_ID), 1, volume);
+        current = MiningPlatform.uiSound(SOUND_ID, 1, volume);
         client.getSoundManager().play(current);
     }
 

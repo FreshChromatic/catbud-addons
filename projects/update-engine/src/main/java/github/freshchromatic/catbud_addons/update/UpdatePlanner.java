@@ -53,13 +53,15 @@ public final class UpdatePlanner {
                 }
                 var installed = ReleaseRevision.installed(jar.metadata().version(), artifact.module(), minecraft, jar
                     .path().getFileName().toString());
-                if (artifact.releaseRevision().revision() <= installed.revision()) {
+                var targetRevision = ReleaseRevision.parse(manifest.version(), manifest.tag());
+                if (targetRevision.revision() <= installed.revision()) {
                     throw new IllegalArgumentException(
                         "A newer release revision is required for changed addon content");
                 }
             }
             var target = inventory.mods().resolve(artifact.file());
-            if (!jar.path().getParent().equals(inventory.mods()) || Files.exists(target)) {
+            if (!jar.path().getParent().equals(inventory.mods()) || (Files.exists(target) && !target.equals(jar
+                .path()))) {
                 throw new IllegalArgumentException("Conflicting or unsupported install path: " + target.getFileName());
             }
             replacements.add(new UpdatePlan.Replacement(jar.path(), jar.sha256(), artifact));

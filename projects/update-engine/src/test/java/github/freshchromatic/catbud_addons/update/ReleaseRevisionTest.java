@@ -13,7 +13,8 @@ class ReleaseRevisionTest {
         assertEquals(2, revision.revision());
         assertEquals("v1.0.2-r2", revision.tag());
         assertEquals("1.0.2 (r2)", revision.displayVersion());
-        assertEquals(revision, ReleaseRevision.installed("1.0.2", "core", "26.2", revision.file("core", "26.2")));
+        assertEquals("catbud-core-26.2.jar", revision.file("core", "26.2"));
+        assertEquals(revision, ReleaseRevision.installed("1.0.2", "core", "26.2", "catbud-core-26.2-1.0.2-r2.jar"));
         assertEquals(1, ReleaseRevision.installed("1.0.2", "core", "26.2", "renamed.jar").revision());
     }
 

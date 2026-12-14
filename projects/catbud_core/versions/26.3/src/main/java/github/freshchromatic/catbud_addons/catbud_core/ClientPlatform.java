@@ -83,4 +83,9 @@ public final class ClientPlatform {
     public static void actionbar(Minecraft client, net.minecraft.network.chat.Component text) {
         client.gui.hud.setOverlayMessage(text, false);
     }
+
+    public static void registerHud(Identifier id, java.util.function.Consumer<HudGraphics> renderer) {
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(id,
+            (graphics, delta) -> renderer.accept(new HudGraphics(graphics)));
+    }
 }

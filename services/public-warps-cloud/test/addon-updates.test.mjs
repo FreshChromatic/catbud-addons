@@ -90,7 +90,13 @@ test('same-version revisions can be independently imported, promoted, withdrawn 
   });
   assert.equal(manifest.version, '1.0.4');
   assert.equal(manifest.tag, 'v1.0.4-r2');
-  assert.ok(manifest.artifacts.every((artifact) => artifact.file.endsWith('-1.0.4-r2.jar')));
+  assert.ok(
+    manifest.artifacts.every(
+      (artifact) =>
+        artifact.file === `catbud-${artifact.module}-${artifact.minecraft}.jar` &&
+        artifact.url.endsWith(`/v1.0.4-r2/${artifact.file}`),
+    ),
+  );
   assert.equal(await database.prepare('SELECT COUNT(*) AS n FROM addon_releases').first('n'), 2);
   await command(`releases/${revisedTag}/withdraw`);
   assert.equal((await (await catalog()).json()).state, 'no_compatible_release');

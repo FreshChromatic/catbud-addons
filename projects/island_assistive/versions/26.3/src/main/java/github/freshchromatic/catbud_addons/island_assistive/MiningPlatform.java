@@ -35,4 +35,12 @@ public final class MiningPlatform {
         }
         return InputConstants.isKeyDown(key.getValue());
     }
+
+    public static boolean isLeftMousePressed(Minecraft client) {
+        return client.mouseHandler.isLeftPressed();
+    }
+    public static net.minecraft.client.resources.sounds.SoundInstance uiSound(net.minecraft.resources.Identifier id, float pitch, float volume) {
+        return net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+            net.minecraft.sounds.SoundEvent.createVariableRangeEvent(id), pitch, volume);
+    }
 }

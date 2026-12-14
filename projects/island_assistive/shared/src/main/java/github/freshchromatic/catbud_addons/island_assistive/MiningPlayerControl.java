@@ -113,7 +113,7 @@ public final class MiningPlayerControl {
                 return true;
             }
         }
-        return client.mouseHandler.isLeftPressed() || looking && (Math.abs(Mth.wrapDegrees(client.player.getYRot()
+        return MiningPlatform.isLeftMousePressed(client) || looking && (Math.abs(Mth.wrapDegrees(client.player.getYRot()
             - expectedYaw)) > 0.1f || Math.abs(client.player.getXRot() - expectedPitch) > 0.1f);
     }
 

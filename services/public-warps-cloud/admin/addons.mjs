@@ -216,7 +216,7 @@ function editNotice(notice = {}) {
       '適用模組（全不選代表全部）',
       ['core', 'magic_tower', 'public_warps', 'monster_wave'],
     ],
-    ['minecraftVersions', '遊戲版本（全不選代表全部）', ['1.21.11', '26.1.2', '26.2', '26.3']],
+    ['minecraftVersions', '遊戲版本（全不選代表全部）', ['1.21.11', '26.1.2', '26.2', '26.3', '26.4']],
     ['servers', '伺服器（全不選代表全域）', ['catbud', 'catrealm']],
   ]) {
     const group = node('fieldset');

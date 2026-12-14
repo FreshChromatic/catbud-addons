@@ -67,8 +67,9 @@ class ReleaseRevisionIntegrationTest {
         assertEquals("core", replacement.artifact().module());
         assertEquals(VERSION, replacement.artifact().version());
         assertEquals("v1.0.2-r2", plan.releaseId());
-        assertEquals(12, revised.artifacts().size());
-        assertEquals(12, original.artifacts().size());
+        int expectedArtifacts = ReleaseManifest.MINECRAFT_VERSIONS.size() * MODULES.size();
+        assertEquals(expectedArtifacts, revised.artifacts().size());
+        assertEquals(expectedArtifacts, original.artifacts().size());
         requireDownloadWithoutLauncherGuard(revised, inventory, verifier, pair.getPrivate());
 
         Path batch = Files.createDirectory(temporary.resolve("batch"));
@@ -83,7 +84,7 @@ class ReleaseRevisionIntegrationTest {
         journal.create();
         try (var installer = new UpdateInstaller(UpdateJournal.read(batch))) {
             installer.install();
-            assertFalse(Files.exists(replacement.oldJar()));
+            assertTrue(Files.exists(mods.resolve(item.newFile())));
             FileIntegrity.require(mods.resolve(item.newFile()), item.newHash());
             assertEquals(VERSION, JarMetadata.read(mods.resolve(item.newFile())).version());
             var updated = InstalledAddonInventory.scan(mods, MODULES.stream().map(AddonModule::modId).toList());
@@ -92,7 +93,6 @@ class ReleaseRevisionIntegrationTest {
                 25));
             installer.recover();
             FileIntegrity.require(replacement.oldJar(), replacement.oldHash());
-            assertFalse(Files.exists(mods.resolve(item.newFile())));
         }
     }
 

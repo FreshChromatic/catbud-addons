@@ -45,7 +45,7 @@ public record ReleaseRevision(String version, int revision) {
     }
 
     public String file(String module, String minecraft) {
-        return "catbud-" + module + "-" + minecraft + "-" + key() + ".jar";
+        return "catbud-" + module + "-" + minecraft + ".jar";
     }
 
     public String displayVersion() {

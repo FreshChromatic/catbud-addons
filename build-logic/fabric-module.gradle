@@ -22,7 +22,8 @@ sourceSets {
     main {
         java.srcDirs = [new File(moduleRoot, 'shared/src/main/java'), file('src/main/java')]
         if (!legacy) {
-            java.srcDir new File(moduleRoot, 'shared/src/modern/java')
+            java.srcDir new File(moduleRoot,
+                minecraft_version == '26.4' ? 'shared/src/modern_26_4/java' : 'shared/src/modern/java')
         }
         resources.srcDirs = [new File(moduleRoot, 'shared/src/main/resources'), file('src/main/resources')]
     }
@@ -82,6 +83,7 @@ java {
 def finalArchives = legacy ? ['remapJar'] : ['jar']
 finalArchives.each { archiveTask ->
     tasks.named(archiveTask) {
+        archiveFileName = "${base.archivesName.get()}.jar"
         destinationDirectory = rootProject.layout.projectDirectory.dir('out')
     }
 }
@@ -100,7 +102,7 @@ processResources {
     def values = [version: project.version, core_version: project.core_version,
                   minecraft_version: minecraft_version, java_version: javaTarget,
                   loader_version: project.loader_version, modmenu_version: target.modmenu_version,
-                  preview_target_mixin: module == 'public_warps' && minecraft_version == '26.3'
+                  preview_target_mixin: module == 'public_warps' && minecraft_version in ['26.3', '26.4']
                           ? ',"WarpSceneTargetMixin"' : '']
     inputs.properties values
     filesMatching(['fabric.mod.json', 'catbud_addons.mixins.json', 'public_warps.mixins.json']) {

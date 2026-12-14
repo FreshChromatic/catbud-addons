@@ -42,4 +42,8 @@ public final class HudGraphics {
     public void blit(RenderPipeline pipeline, Identifier texture, int x, int y, float u, float v, int w, int h, int tw, int th, int color) {
         graphics.blit(pipeline, texture, x, y, u, v, w, h, tw, th, color);
     }
+
+    public void blitTextured(Identifier texture, int x, int y, float u, float v, int w, int h, int tw, int th, int color) {
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, tw, th, color);
+    }
 }

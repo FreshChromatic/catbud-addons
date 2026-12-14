@@ -29,9 +29,13 @@ import java.util.regex.*;
 
 public final class PublicWarpsClient implements ClientModInitializer {
 
-    public static final PublicWarpsClient INSTANCE    = new PublicWarpsClient();
-    private static final Gson             JSON        = new Gson();
-    private static final org.slf4j.Logger LOG         = org.slf4j.LoggerFactory.getLogger("Catbud Public Warps");
+    public static final PublicWarpsClient INSTANCE              = new PublicWarpsClient();
+    private static final Gson             JSON                  = new Gson();
+    private static final org.slf4j.Logger LOG                   = org.slf4j.LoggerFactory.getLogger(
+        "Catbud Public Warps");
+    private static final String           DEFAULT_SERVICE_URL   = "https://catnip-api.freshcc.workers.dev";
+    private static final Set<String>      RETIRED_SERVICE_HOSTS = Set.of("api.cbwp.workers.dev",
+        "catbud-public-warps.catbud-public-warps-cloud.workers.dev");
     private final ExecutorService         io          = Executors.newFixedThreadPool(2, r -> {
                                                           var t = new Thread(r, "Catbud Warps IO");
                                                           t.setDaemon(true);
@@ -140,8 +144,8 @@ public final class PublicWarpsClient implements ClientModInitializer {
         try {
             if (!Files.exists(settingsFile)) {
                 Files.createDirectories(settingsFile.getParent());
-                Files.writeString(settingsFile,
-                    "{\"serviceUrl\":\"https://catnip-api.freshcc.workers.dev\",\"protocol\":\"cloud\",\"traceTeleport\":false}\n");
+                Files.writeString(settingsFile, "{\"serviceUrl\":\"" + DEFAULT_SERVICE_URL
+                    + "\",\"protocol\":\"cloud\",\"traceTeleport\":false}\n");
             }
             var settings = JsonParser.parseString(Files.readString(settingsFile)).getAsJsonObject();
             cloudService = settings.has("protocol") && "cloud".equals(settings.get("protocol").getAsString());
@@ -157,6 +161,11 @@ public final class PublicWarpsClient implements ClientModInitializer {
             URI endpoint = URI.create(settings.get("serviceUrl").getAsString());
             if (!allowedEndpoint(endpoint)) {
                 throw new IllegalArgumentException("Use HTTPS or local HTTP");
+            }
+            if (RETIRED_SERVICE_HOSTS.contains(endpoint.getHost())) {
+                endpoint = URI.create(DEFAULT_SERVICE_URL);
+                settings.addProperty("serviceUrl", DEFAULT_SERVICE_URL);
+                Files.writeString(settingsFile, JSON.toJson(settings) + "\n");
             }
             service = endpoint.toString().replaceAll("/+$", "");
             if (settings.has("traceTeleport") && settings.get("traceTeleport").getAsBoolean()) {
@@ -717,11 +726,7 @@ public final class PublicWarpsClient implements ClientModInitializer {
         }
         pendingRequest = -1;
         suggestions.clear();
-        var node = Minecraft.getInstance().getConnection().getCommands().getRoot().getChild("to");
-        if (node != null) {
-            node = node.getChild("by");
-        }
-        var commandNode = node;
+        var commandNode = WarpCommands.toByNode(Minecraft.getInstance().getConnection());
         for (var s : packet.toSuggestions().getList()) {
             String value = s.getText();
             boolean literal = commandNode != null && commandNode.getChild(

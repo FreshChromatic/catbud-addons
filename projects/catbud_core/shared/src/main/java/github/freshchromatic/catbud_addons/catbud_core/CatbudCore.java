@@ -68,8 +68,8 @@ public final class CatbudCore implements ClientModInitializer {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(
             client -> updates.close());
         hudStore = new HudConfigStore(FabricLoader.getInstance().getConfigDir().resolve("catbud/hud.json"));
-        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(
-            "catbud_core", "elements"), (graphics, delta) -> HudRenderer.renderGame(new HudGraphics(graphics)));
+        ClientPlatform.registerHud(Identifier.fromNamespaceAndPath("catbud_core", "elements"),
+            HudRenderer::renderGame);
         coreStore = new SettingsStore(FabricLoader.getInstance().getConfigDir().resolve("catbud/core.json"), List.of(),
             v -> {
             });

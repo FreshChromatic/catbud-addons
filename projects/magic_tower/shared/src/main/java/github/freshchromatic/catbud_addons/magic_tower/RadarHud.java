@@ -5,7 +5,6 @@ import github.freshchromatic.catbud_addons.catbud_core.HudGraphics;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
@@ -100,7 +99,7 @@ final class RadarHud {
             graphics.pose().translate(x, y);
             graphics.pose().scale((float) settings.number("radar.iconScale"));
             if (marker.specialType() != null) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, marker.specialType() == WorldTargets.SpecialType.COIN_BANK
+                graphics.blitTextured(marker.specialType() == WorldTargets.SpecialType.COIN_BANK
                     ? COIN
                     : BOOK, -8, -8, 0, 0, 16, 16, 16, 16, tint);
             } else {
@@ -111,12 +110,12 @@ final class RadarHud {
             if (!onScreen && settings.bool("radar.arrows")) {
                 graphics.pose().pushMatrix();
                 graphics.pose().rotate((float) angle + (float) (Math.PI * 0.75));
-                graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW, -5, -19, 0, 0, 10, 10, 10, 10, tint);
+                graphics.blitTextured(ARROW, -5, -19, 0, 0, 10, 10, 10, 10, tint);
                 graphics.pose().popMatrix();
             }
             if (settings.bool("radar.vertical") && Math.abs(delta.y) >= settings.number("radar.verticalThreshold")) {
                 Identifier vertical = delta.y > 0 ? ABOVE : BELOW;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, vertical, 5, -13, 0, 0, 10, 10, 10, 10, tint);
+                graphics.blitTextured(vertical, 5, -13, 0, 0, 10, 10, 10, 10, tint);
             }
             graphics.pose().popMatrix();
             if (settings.bool("radar.distanceText")) {

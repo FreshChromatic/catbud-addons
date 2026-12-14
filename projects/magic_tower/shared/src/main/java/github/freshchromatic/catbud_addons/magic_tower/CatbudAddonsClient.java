@@ -7,7 +7,7 @@ import github.freshchromatic.catbud_addons.catbud_core.ClientPlatform;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import github.freshchromatic.catbud_addons.catbud_core.ClientPlatform;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -78,16 +78,11 @@ public final class CatbudAddonsClient implements ClientModInitializer {
             TargetLines.tick(client, SESSION);
         });
         RouteRenderContext.register(context -> TargetLines.render(context, Minecraft.getInstance(), SESSION));
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("catbud_addons", "portal_radar"),
-            (graphics, delta) -> RadarHud.render(new github.freshchromatic.catbud_addons.catbud_core.HudGraphics(
-                graphics), Minecraft.getInstance(), SESSION));
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("catbud_addons", "chest_esp"),
-            (graphics, delta) -> ChestEspRenderer.render(
-                new github.freshchromatic.catbud_addons.catbud_core.HudGraphics(graphics), Minecraft.getInstance(),
-                SESSION));
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("catbud_addons", "target_selection"),
-            (graphics, delta) -> TargetLines.renderSelectionHint(
-                new github.freshchromatic.catbud_addons.catbud_core.HudGraphics(graphics), Minecraft.getInstance(),
-                SESSION));
+        ClientPlatform.registerHud(Identifier.fromNamespaceAndPath("catbud_addons", "portal_radar"),
+            graphics -> RadarHud.render(graphics, Minecraft.getInstance(), SESSION));
+        ClientPlatform.registerHud(Identifier.fromNamespaceAndPath("catbud_addons", "chest_esp"),
+            graphics -> ChestEspRenderer.render(graphics, Minecraft.getInstance(), SESSION));
+        ClientPlatform.registerHud(Identifier.fromNamespaceAndPath("catbud_addons", "target_selection"),
+            graphics -> TargetLines.renderSelectionHint(graphics, Minecraft.getInstance(), SESSION));
     }
 }

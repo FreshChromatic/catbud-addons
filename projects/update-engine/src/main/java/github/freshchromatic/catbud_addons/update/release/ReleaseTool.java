@@ -53,7 +53,7 @@ public final class ReleaseTool {
         for (String minecraft : ReleaseManifest.MINECRAFT_VERSIONS) {
             for (AddonModule module : modules) {
                 String file = revision.file(module.id(), minecraft);
-                Path jar = artifacts.resolve(new ReleaseRevision(version, 1).file(module.id(), minecraft));
+                Path jar = artifacts.resolve(file);
                 JarMetadata metadata = JarMetadata.read(jar);
                 entries.add(new ReleaseManifest.Artifact(module.id() + ":" + minecraft, module.id(), metadata.modId(),
                     minecraft, metadata.requires().get("fabricloader"), minecraft.equals("1.21.11") ? 21 : 25, metadata

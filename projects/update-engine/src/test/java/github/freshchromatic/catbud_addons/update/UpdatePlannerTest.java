@@ -37,10 +37,10 @@ class UpdatePlannerTest {
         var plan = UpdatePlanner.plan(revised, inventory, "26.2", "0.19.5", 25);
         assertEquals("v1.0.4-r2", plan.releaseId());
         assertEquals(1, plan.replacements().size());
-        assertEquals("catbud-core-26.2-1.0.4-r2.jar", plan.replacements().getFirst().artifact().file());
+        assertEquals("catbud-core-26.2.jar", plan.replacements().getFirst().artifact().file());
         assertTrue(UpdatePlanner.plan(original, inventory, "26.2", "0.19.5", 25).replacements().isEmpty());
 
-        Path core = mods.resolve("catbud-core-26.2-1.0.4.jar");
+        Path core = mods.resolve("catbud-core-26.2.jar");
         Files.move(core, mods.resolve("catbud-core-26.2-1.0.4-r3.jar"));
         var newer = InstalledAddonInventory.scan(mods, List.of("catbud_core", "catbud_addons", "catbud_public_warps",
             "catbud_monster_wave", "catbud_island_assistive"));
@@ -272,7 +272,7 @@ class UpdatePlannerTest {
     }
 
     private static Path jar(Path directory, AddonModule module, String version, boolean embeddedCore) throws Exception {
-        Path file = directory.resolve("catbud-" + module.id() + "-26.2-" + version + ".jar");
+        Path file = directory.resolve("catbud-" + module.id() + "-26.2.jar");
         Files.write(file, archive(module, version, embeddedCore));
         return file;
     }

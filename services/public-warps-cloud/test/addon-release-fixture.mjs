@@ -14,7 +14,7 @@ export function signedRelease(modules = Object.keys(MODULES), embeddedCore = tru
   const artifacts = Object.entries(MODULES)
     .filter(([module]) => modules.includes(module))
     .map(([module, modId]) => {
-      const file = `catbud-${module}-26.2-${version}${suffix}.jar`;
+      const file = `catbud-${module}-26.2.jar`;
       const requires = {
         fabricloader: '>=0.19.5',
         minecraft: '~26.2',

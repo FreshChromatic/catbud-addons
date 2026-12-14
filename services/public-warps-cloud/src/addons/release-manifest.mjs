@@ -1,7 +1,7 @@
 import { ApiError } from '../protocol.mjs';
 
 export const REPOSITORY = 'FreshChromatic/catbud-addons';
-export const MINECRAFT = ['1.21.11', '26.1.2', '26.2', '26.3'];
+export const MINECRAFT = ['1.21.11', '26.1.2', '26.2', '26.3', '26.4'];
 export const MODULES = {
   core: 'catbud_core',
   magic_tower: 'catbud_addons',
@@ -84,8 +84,7 @@ export function validateManifest(value) {
   }
   const seen = new Set();
   for (const artifact of value.artifacts) {
-    const suffix = release.revision === 1 ? '' : '-r' + release.revision;
-    const file = `catbud-${artifact.module}-${artifact.minecraft}-${value.version}${suffix}.jar`;
+    const file = `catbud-${artifact.module}-${artifact.minecraft}.jar`;
     const java = artifact.minecraft === '1.21.11' ? 21 : 25;
     if (
       !Object.hasOwn(MODULES, artifact.module) ||

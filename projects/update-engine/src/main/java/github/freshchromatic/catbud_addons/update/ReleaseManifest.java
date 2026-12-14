@@ -8,7 +8,7 @@ public record ReleaseManifest(int schemaVersion, String releaseId, String versio
     Map<String, String> notes) {
 
     public static final String REPOSITORY = "FreshChromatic/catbud-addons";
-    public static final List<String> MINECRAFT_VERSIONS = List.of("1.21.11", "26.1.2", "26.2", "26.3");
+    public static final List<String> MINECRAFT_VERSIONS = List.of("1.21.11", "26.1.2", "26.2", "26.3", "26.4");
     public static final long MAX_ARTIFACT_BYTES = 64L * 1024 * 1024;
     public static final long MAX_BATCH_BYTES = 256L * 1024 * 1024;
 
@@ -29,6 +29,15 @@ public record ReleaseManifest(int schemaVersion, String releaseId, String versio
         }
 
         public ReleaseRevision releaseRevision() {
+            String marker = "/releases/download/";
+            int start = url.indexOf(marker);
+            if (start >= 0) {
+                int tagStart = start + marker.length();
+                int tagEnd = url.indexOf('/', tagStart);
+                if (tagEnd > tagStart) {
+                    return ReleaseRevision.parse(version, url.substring(tagStart, tagEnd));
+                }
+            }
             return ReleaseRevision.installed(version, module, minecraft, file);
         }
 

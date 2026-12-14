@@ -32,8 +32,10 @@ class NotificationPolicyTest {
 
     private UpdateCoordinator.Snapshot revisionSnapshot(int number) {
         var revision = new ReleaseRevision("1.0.4", number);
+        String file = revision.file("core", "26.2");
         var artifact = new ReleaseManifest.Artifact("core:26.2", "core", "catbud_core", "26.2", ">=0.19.5", 25, "1.0.4",
-            revision.file("core", "26.2"), "", 2, "a".repeat(64), List.of(), Map.of());
+            file, "https://github.com/FreshChromatic/catbud-addons/releases/download/" + revision.tag() + "/" + file, 2,
+            "a".repeat(64), List.of(), Map.of());
         var plan = new UpdatePlan(revision.tag(), "26.2", directory, List.of(new UpdatePlan.Replacement(directory
             .resolve("old.jar"), "b".repeat(64), artifact)), Map.of());
         return new UpdateCoordinator.Snapshot(UpdateCoordinator.CheckState.AVAILABLE,

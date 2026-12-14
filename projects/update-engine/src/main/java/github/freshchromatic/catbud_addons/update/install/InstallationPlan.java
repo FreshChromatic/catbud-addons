@@ -12,7 +12,7 @@ public record InstallationPlan(String batchId, String releaseId, String minecraf
     public InstallationPlan {
         UUID.fromString(batchId);
         if (!releaseId.matches("v[0-9]+\\.[0-9]+\\.[0-9]+(?:-r(?:[2-9]|[1-9][0-9]+))?") || !List.of("1.21.11", "26.1.2",
-            "26.2", "26.3").contains(minecraft)) {
+            "26.2", "26.3", "26.4").contains(minecraft)) {
             throw new IllegalArgumentException("Invalid installation release");
         }
         mods = mods.toAbsolutePath().normalize();
@@ -20,9 +20,10 @@ public record InstallationPlan(String batchId, String releaseId, String minecraf
         if (items.isEmpty() || items.size() > 4) {
             throw new IllegalArgumentException("Invalid installation batch size");
         }
-        var names = new HashSet<String>();
+        var oldFiles = new HashSet<String>();
+        var newFiles = new HashSet<String>();
         for (Item item : items) {
-            if (!names.add(item.oldFile()) || !names.add(item.newFile())) {
+            if (!oldFiles.add(item.oldFile()) || !newFiles.add(item.newFile())) {
                 throw new IllegalArgumentException("Duplicate installation target");
             }
         }

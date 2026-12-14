@@ -8,7 +8,7 @@ rootProject.name = 'catbud-addons'
 include 'update-engine'
 project(':update-engine').projectDir = file('projects/update-engine')
 ['catbud_core', 'magic_tower', 'public_warps', 'monster_wave', 'island_assistive'].each { module ->
-    ['1.21.11', '26.1.2', '26.2', '26.3'].each { mc ->
+    ['1.21.11', '26.1.2', '26.2', '26.3', '26.4'].each { mc ->
         def path = ":projects:${module}:${mc}"
         include path
         project(path).projectDir = file("projects/${module}/versions/${mc}")
