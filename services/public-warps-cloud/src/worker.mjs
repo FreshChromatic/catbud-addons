@@ -98,6 +98,30 @@ export class WarpApplication {
     if (capacity.state === 'stopped') {
       return;
     }
+    const qualification = new ServerQualification(
+      this.database,
+      this.budgets,
+      this.env,
+      this.qualifications.fetcher,
+    );
+    const { results: dueServers } = await this.database
+      .prepare(
+        `SELECT DISTINCT server_id FROM server_warps w
+      WHERE (published=1 OR EXISTS (SELECT 1 FROM server_submissions s
+        WHERE s.server_id=w.server_id AND s.uuid=w.uuid AND s.state='pending'))
+      AND next_check<=? AND verification_lease<=?`,
+      )
+      .bind(this.budgets.now, this.budgets.now)
+      .all();
+    for (const row of dueServers) {
+      try {
+        await qualification.syncPublics(row.server_id);
+      } catch (error) {
+        if (!(error instanceof ApiError)) {
+          throw error;
+        }
+      }
+    }
     const { results } = await this.database
       .prepare(
         `SELECT server_id,uuid,name FROM server_warps w
@@ -107,12 +131,6 @@ export class WarpApplication {
       )
       .bind(this.budgets.now, this.budgets.now)
       .all();
-    const qualification = new ServerQualification(
-      this.database,
-      this.budgets,
-      this.env,
-      this.qualifications.fetcher,
-    );
     for (const player of results) {
       try {
         await qualification.check(player.server_id, player, true);

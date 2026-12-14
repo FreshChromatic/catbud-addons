@@ -20,4 +20,8 @@ export class ServerScope {
   static playerUrl(serverId, uuid) {
     return `https://${ServerScope.require(serverId).apiHost}/discord/player/${uuid}?detailed=true`;
   }
+
+  static publicsUrl(serverId) {
+    return `https://${ServerScope.require(serverId).apiHost}/publics`;
+  }
 }

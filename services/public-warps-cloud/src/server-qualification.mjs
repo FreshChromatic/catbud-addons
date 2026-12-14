@@ -103,4 +103,56 @@ export class ServerQualification {
     }
     return { uuid: player.uuid, name: result.name, active: result.pass };
   }
+
+  async syncPublics(serverId) {
+    ServerScope.require(serverId);
+    await this.budgets.consume('verification', setting(this.env, 'VERIFY_DAILY_LIMIT', 2600));
+    const entries = await this.fetchPublics(serverId);
+    const now = this.budgets.now;
+    const statements = entries.map((entry) =>
+      this.database
+        .prepare(
+          `UPDATE server_warps SET name=?,pass_state='active',checked_at=?,next_check=?,verification_lease=0
+         WHERE server_id=? AND uuid=?`,
+        )
+        .bind(entry.name, now, now + 3600000, serverId, entry.uuid),
+    );
+    for (let index = 0; index < statements.length; index += 100) {
+      await this.database.batch(statements.slice(index, index + 100));
+    }
+    return entries.length;
+  }
+
+  async fetchPublics(serverId) {
+    let response;
+    try {
+      response = await this.fetcher.call(globalThis, ServerScope.publicsUrl(serverId), {
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch {
+      throw new ApiError(503, 'Server public warps temporarily unavailable', 300);
+    }
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new ApiError(503, 'Server public warps unavailable', 300);
+    }
+    let body;
+    try {
+      body = JSON.parse(
+        new TextDecoder('utf-8', { fatal: true }).decode(
+          await boundedBytes(response.body, 1048576),
+        ),
+      );
+    } catch {
+      throw new ApiError(502, 'Unrecognized public warps response');
+    }
+    if (!Array.isArray(body?.publics) || body.publics.length > 5000) {
+      throw new ApiError(502, 'Invalid public warps response');
+    }
+    const entries = [];
+    for (const entry of body.publics) {
+      entries.push(identity({ uuid: entry?.uuid, name: entry?.name }));
+    }
+    return entries;
+  }
 }

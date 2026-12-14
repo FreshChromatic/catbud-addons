@@ -351,8 +351,11 @@ test('legacy migration, server qualifications, scoped access and publication rem
     env,
     now + 3600001,
     async (url) => {
-      scheduledHosts.push(new URL(url).hostname);
-      return Response.json({ ...player, pass: true });
+      const parsed = new URL(url);
+      scheduledHosts.push(parsed.hostname);
+      return parsed.pathname === '/publics'
+        ? Response.json({ publics: [player] })
+        : Response.json({ ...player, pass: true });
     },
     () => {},
   ).scheduled();
@@ -416,4 +419,78 @@ test('legacy migration, server qualifications, scoped access and publication rem
     assert.ok(Number.isSafeInteger((await management.list('catbud', category, 0, 'owner')).total));
   }
   assert.deepEqual((await database.prepare('PRAGMA foreign_key_check').all()).results, []);
+});
+
+test('ServerQualification syncs active warps from catbud and catrealm /publics endpoints', async (context) => {
+  const { ServerScope } = await import('../src/server-scope.mjs');
+  assert.equal(ServerScope.publicsUrl('catbud'), 'https://api.catbud.net/publics');
+  assert.equal(ServerScope.publicsUrl('catrealm'), 'https://api.catrealm.net/publics');
+
+  const runtime = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: 'export default {fetch(){return new Response("ok")}}',
+      compatibilityDate: '2026-10-11',
+      d1Databases: ['DB'],
+    }),
+  );
+  context.after(() => runtime.dispose());
+  const database = await runtime.getD1Database('DB');
+  for (const migration of [
+    '0001_public_warps.sql',
+    '0002_review_guards.sql',
+    '0003_change_retention.sql',
+    '0004_server_namespaces.sql',
+  ]) {
+    const sql = await readFile(new URL('../migrations/' + migration, import.meta.url), 'utf8');
+    await database.exec(sql.replaceAll('\n', ' '));
+  }
+
+  const now = Date.UTC(2026, 9, 18, 12, 0);
+  const catbudUuid = crypto.randomUUID();
+  const catrealmUuid = crypto.randomUUID();
+  await database
+    .prepare(
+      "INSERT INTO server_warps(server_id,uuid,name,published,pass_state,next_check) VALUES ('catbud',?,'OldCat',1,'inactive',?)",
+    )
+    .bind(catbudUuid, now)
+    .run();
+  await database
+    .prepare(
+      "INSERT INTO server_warps(server_id,uuid,name,published,pass_state,next_check) VALUES ('catrealm',?,'.BedrockUser',1,'inactive',?)",
+    )
+    .bind(catrealmUuid, now)
+    .run();
+
+  const seenUrls = [];
+  const qualification = new ServerQualification(database, new Budgets(database, now), {}, async (url) => {
+    seenUrls.push(String(url));
+    if (String(url) === 'https://api.catbud.net/publics') {
+      return Response.json({ publics: [{ uuid: catbudUuid, name: 'NewCat' }] });
+    }
+    if (String(url) === 'https://api.catrealm.net/publics') {
+      return Response.json({ publics: [{ uuid: catrealmUuid, name: '.BedrockUser' }] });
+    }
+    return new Response(null, { status: 404 });
+  });
+
+  assert.equal(await qualification.syncPublics('catbud'), 1);
+  assert.equal(await qualification.syncPublics('catrealm'), 1);
+  assert.deepEqual(seenUrls, ['https://api.catbud.net/publics', 'https://api.catrealm.net/publics']);
+
+  const catbudRow = await database
+    .prepare("SELECT name,pass_state,checked_at FROM server_warps WHERE server_id='catbud' AND uuid=?")
+    .bind(catbudUuid)
+    .first();
+  assert.equal(catbudRow.name, 'NewCat');
+  assert.equal(catbudRow.pass_state, 'active');
+  assert.equal(catbudRow.checked_at, now);
+
+  const catrealmRow = await database
+    .prepare("SELECT name,pass_state,checked_at FROM server_warps WHERE server_id='catrealm' AND uuid=?")
+    .bind(catrealmUuid)
+    .first();
+  assert.equal(catrealmRow.name, '.BedrockUser');
+  assert.equal(catrealmRow.pass_state, 'active');
+  assert.equal(catrealmRow.checked_at, now);
 });
