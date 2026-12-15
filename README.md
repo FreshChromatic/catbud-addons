@@ -2,14 +2,6 @@
 
 有一點點好用的貓芽附加模組
 
-[真人挖掘採集工具](projects/mining_capture/README.md)：Paper 單格方塊場景，搭配 26.2／26.3 Fabric 模組收集手動操作資料。
-
-[真人轉向第三輪個人研究](projects/mining_capture/reports/timed-review-2026-11-02/REPORT.md)已完成：較快候選比舊合併縮短約 20.7% 瞄準耗時，同輪自然度平均 5.00／4.67 分；仍保留為研究候選，未替換玩家版。
-
-新增[空島輔助模組](projects/island_assistive/README.md)：預設關閉的附近生物提醒，預設偵測 256 格內的殭屍村民；新發現目標每 5 秒播放音效，直到點擊聊天室停止。
-
-新增[怪物浪潮模組](projects/monster_wave/README.md)：沿用魔幻之塔的入場偵測，提供低血量與扣血預警斷線保護，支援重加入後恢復保護；已停用副本事件檔案紀錄。
-
 ## 幫助
 若需要幫助，可在GitHub Issues或引導至 Discord 社群獲取支援（[點擊直達連結](https://discord.gg/XwpbGGGRk6)）
 
